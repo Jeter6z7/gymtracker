@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajay's Fitness Tracker</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        body, html { margin: 0; padding: 0; background-color: #0a0a0f; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const WEEKS = 8;
+        const DAYS = ["Monday", "Wednesday", "Thursday", "Friday"];
+        
+        const WORKOUT_PLAN = {
+          Monday: {
+            label: "DAY 1 — UPPER BODY (Chest + Shoulders + Triceps)",
+            warmup: "10 min basketball shooting/dribbling",
+            exercises: [
+              { name: "Barbell Bench Press", sets: 4, reps: "6-8", startWeight: 150, increment: 5, unit: "lbs", note: "Primary chest builder — add 5 lbs/week" },
+              { name: "Incline Dumbbell Press", sets: 3, reps: "10-12", startWeight: 37.5, increment: 2.5, unit: "lbs each", note: "Upper chest for width" },
+              { name: "Dumbbell Lateral Raises", sets: 4, reps: "15", startWeight: 15, increment: 2.5, unit: "lbs each", note: "Shoulder width — slow and controlled" },
+              { name: "Seated DB Shoulder Press", sets: 3, reps: "10", startWeight: 40, increment: 2.5, unit: "lbs each", note: "Overhead strength" },
+              { name: "Tricep Rope Pushdown", sets: 3, reps: "12", startWeight: 50, increment: 5, unit: "lbs", note: "Arm mass — full extension" },
+              { name: "Overhead Tricep Extension (DB)", sets: 3, reps: "12", startWeight: 30, increment: 2.5, unit: "lbs", note: "Long head tricep — adds arm size" },
+              { name: "Face Pulls", sets: 3, reps: "15", startWeight: 40, increment: 5, unit: "lbs", note: "Rotator cuff health at 42 — never skip" },
+            ]
+          },
+          Wednesday: {
+            label: "DAY 2 — LOWER BODY (Quads + Hamstrings + Calves)",
+            warmup: "10 min basketball shooting/dribbling",
+            exercises: [
+              { name: "Barbell Back Squat", sets: 4, reps: "6-8", startWeight: 185, increment: 5, unit: "lbs", note: "Add 5 lbs/week — core lower body mass" },
+              { name: "Romanian Deadlift (DB)", sets: 3, reps: "10", startWeight: 50, increment: 5, unit: "lbs each", note: "Hamstrings and glutes" },
+              { name: "Leg Press", sets: 3, reps: "12", startWeight: 270, increment: 10, unit: "lbs", note: "High foot placement for quads and glutes" },
+              { name: "Bulgarian Split Squat", sets: 3, reps: "10 each", startWeight: 25, increment: 2.5, unit: "lbs each", note: "Thigh mass + balance — brutal but essential" },
+              { name: "Seated Calf Raises", sets: 4, reps: "15-20", startWeight: 90, increment: 10, unit: "lbs", note: "Slow negative — 3 sec down" },
+              { name: "Standing Calf Raises", sets: 3, reps: "15", startWeight: 0, increment: 0, unit: "bodyweight", note: "Finish calves with single leg if possible" },
+              { name: "Hanging Leg Raises", sets: 3, reps: "15", startWeight: 0, increment: 0, unit: "bodyweight", note: "Lower ab definition — controlled" },
+            ]
+          },
+          Thursday: {
+            label: "DAY 3 — UPPER BODY (Back + Biceps + Rear Delts)",
+            warmup: "10 min basketball shooting/dribbling",
+            exercises: [
+              { name: "Weighted Pull-Ups", sets: 4, reps: "6-8", startWeight: 15, increment: 5, unit: "lbs added", note: "Add weight — 15 bodyweight pulls means you need load" },
+              { name: "Barbell or DB Row", sets: 4, reps: "8-10", startWeight: 50, increment: 5, unit: "lbs each", note: "Back width and thickness — heavy" },
+              { name: "Lat Pulldown", sets: 3, reps: "10-12", startWeight: 140, increment: 5, unit: "lbs", note: "Full stretch at top, squeeze at bottom" },
+              { name: "Seated Cable Row", sets: 3, reps: "12", startWeight: 120, increment: 5, unit: "lbs", note: "Mid-back thickness" },
+              { name: "Dumbbell Curl (Standard)", sets: 3, reps: "10", startWeight: 35, increment: 2.5, unit: "lbs each", note: "No swinging — strict form" },
+              { name: "Hammer Curl", sets: 3, reps: "10", startWeight: 30, increment: 2.5, unit: "lbs each", note: "Brachialis — adds arm thickness" },
+              { name: "Rear Delt Fly (Machine or DB)", sets: 3, reps: "15", startWeight: 15, increment: 2.5, unit: "lbs each", note: "Rear shoulder — posture and width" },
+            ]
+          },
+          Friday: {
+            label: "DAY 4 — LOWER BODY (Deadlift + Glutes + Core)",
+            warmup: "10 min basketball shooting/dribbling",
+            exercises: [
+              { name: "Conventional Deadlift", sets: 4, reps: "5", startWeight: 185, increment: 10, unit: "lbs", note: "Most important lift — push to 225 by Week 8" },
+              { name: "Hip Thrust (Barbell)", sets: 3, reps: "12", startWeight: 135, increment: 10, unit: "lbs", note: "Glute mass — underrated for overall size" },
+              { name: "Leg Curl (Machine)", sets: 3, reps: "12", startWeight: 100, increment: 5, unit: "lbs", note: "Hamstring isolation" },
+              { name: "Walking Lunges (DB)", sets: 3, reps: "12 each", startWeight: 25, increment: 5, unit: "lbs each", note: "Quad and glute sweep" },
+              { name: "Seated Calf Raises", sets: 4, reps: "20", startWeight: 90, increment: 5, unit: "lbs", note: "Heavy calf day 2" },
+              { name: "Ab Wheel Rollout", sets: 3, reps: "12", startWeight: 0, increment: 0, unit: "bodyweight", note: "Core stability — essential for six pack" },
+              { name: "Plank", sets: 3, reps: "60 sec", startWeight: 0, increment: 0, unit: "bodyweight", note: "Hold strong — no sagging hips" },
+            ]
+          }
+        };
+
+        const MEAL_PLAN = {
+          Monday: [
+            { time: "7:00 AM", meal: "Breakfast", items: ["Kirkland Hard Boiled Eggs x3", "Kirkland Instant Oatmeal (1 packet)", "Chobani Non-Fat Greek Yogurt (1 cup)", "Handful of almonds (Kirkland)"], protein: 45, carbs: 55, calories: 420 },
+            { time: "11:30 AM", meal: "Pre-Workout Meal", items: ["Kirkland Frozen Grilled Chicken Strips (6oz, microwaved)", "Minute Rice Cup (microwaved)", "Handful of raisins"], protein: 50, carbs: 55, calories: 440 },
+            { time: "2:00 PM", meal: "Post-Workout Shake", items: ["Kirkland Whey Protein Shake (1 scoop in water)", "1 banana"], protein: 30, carbs: 30, calories: 280 },
+            { time: "4:30 PM", meal: "Afternoon Snack", items: ["Chobani Non-Fat Greek Yogurt (1 cup)", "Kirkland Mixed Nuts (small handful)"], protein: 20, carbs: 15, calories: 210 },
+            { time: "7:30 PM", meal: "Dinner", items: ["Kirkland Canned Chicken or Tuna (6oz)", "Trader Joe's Steamed Lentils OR microwaved frozen edamame", "Kirkland Stir Fry Vegetables (microwaved)"], protein: 45, carbs: 30, calories: 380 },
+            { time: "9:30 PM", meal: "Night Protein (Optional)", items: ["Chobani Greek Yogurt (small cup)", "5g Creatine in water"], protein: 15, carbs: 8, calories: 120 },
+          ],
+          Wednesday: [
+            { time: "7:00 AM", meal: "Breakfast", items: ["3 Hard Boiled Eggs (Kirkland)", "2 slices Ezekiel Bread (toasted)", "Almond Butter (1 tbsp)", "Kirkland Greek Yogurt"], protein: 45, carbs: 45, calories: 430 },
+            { time: "11:30 AM", meal: "Pre-Workout Meal", items: ["Kirkland Frozen Grilled Chicken Strips (6oz, microwaved)", "Minute Rice Cup", "Baby carrots"], protein: 50, carbs: 55, calories: 440 },
+            { time: "2:00 PM", meal: "Post-Workout Shake", items: ["Whey Protein shake (1 scoop)", "Banana or apple"], protein: 30, carbs: 30, calories: 280 },
+            { time: "4:30 PM", meal: "Afternoon Snack", items: ["Kirkland Trail Mix (small portion)", "String cheese or Babybel light"], protein: 18, carbs: 20, calories: 220 },
+            { time: "7:30 PM", meal: "Dinner", items: ["Grilled Salmon Fillet (Costco frozen, 6oz — microwave in bag)", "Kirkland Frozen Brown Rice (1 cup)", "Kirkland Steamed Broccoli"], protein: 45, carbs: 40, calories: 420 },
+            { time: "9:30 PM", meal: "Night Protein", items: ["Greek Yogurt with 5g creatine"], protein: 15, carbs: 8, calories: 120 },
+          ],
+          Thursday: [
+            { time: "7:00 AM", meal: "Breakfast", items: ["Kirkland Protein Bar (or RxBar)", "3 Hard Boiled Eggs", "Kirkland Greek Yogurt"], protein: 50, carbs: 45, calories: 450 },
+            { time: "11:30 AM", meal: "Pre-Workout Meal", items: ["Kirkland Frozen Grilled Chicken Strips (6oz, microwaved)", "Minute Rice Cup", "Hot sauce"], protein: 50, carbs: 50, calories: 430 },
+            { time: "2:00 PM", meal: "Post-Workout Shake", items: ["Whey Protein 1 scoop", "Banana"], protein: 30, carbs: 30, calories: 280 },
+            { time: "4:30 PM", meal: "Afternoon Snack", items: ["Roasted Edamame (Kirkland snack pack)", "Almonds (small handful)"], protein: 18, carbs: 15, calories: 200 },
+            { time: "7:30 PM", meal: "Dinner", items: ["Aldi Chicken Breast Fillet (6oz, air fry or pan — 10 min)", "Kirkland Quinoa or Frozen Brown Rice", "Kirkland Stir Fry Veggies"], protein: 50, carbs: 40, calories: 420 },
+            { time: "9:30 PM", meal: "Night Protein", items: ["Greek Yogurt + 5g Creatine"], protein: 15, carbs: 8, calories: 120 },
+          ],
+          Friday: [
+            { time: "7:00 AM", meal: "Breakfast", items: ["3 Hard Boiled Eggs", "Oatmeal packet (Kirkland)", "Raisins (small handful)", "Greek Yogurt"], protein: 45, carbs: 60, calories: 440 },
+            { time: "11:30 AM", meal: "Pre-Workout Meal", items: ["Kirkland Frozen Grilled Chicken Strips (6oz, microwaved)", "Minute Rice Cup", "Banana"], protein: 52, carbs: 60, calories: 460 },
+            { time: "2:00 PM", meal: "Post-Workout Shake", items: ["Whey Protein 1 scoop", "Apple or banana"], protein: 30, carbs: 30, calories: 280 },
+            { time: "4:30 PM", meal: "Afternoon Snack", items: ["Kirkland Protein Bar", "Water or sparkling water"], protein: 20, carbs: 25, calories: 230 },
+            { time: "7:30 PM", meal: "Dinner", items: ["Aldi Chicken Breast Fillet (6oz pan or air fry)", "Aldi Steamer Bag Vegetables", "Aldi Ready Rice"], protein: 50, carbs: 40, calories: 410 },
+            { time: "9:30 PM", meal: "Night Protein", items: ["Greek Yogurt + 5g Creatine"], protein: 15, carbs: 8, calories: 120 },
+          ],
+        };
+
+        const SHOPPING = [
+          { store: "Costco/Kirkland", items: ["Kirkland Frozen Grilled Chicken Strips (2-pack)", "Kirkland Hard Boiled Eggs (2-pack)", "Kirkland Whey Protein Isolate", "Chobani Non-Fat Greek Yogurt (large pack)", "Kirkland Instant Oatmeal packets", "Kirkland Almonds", "Kirkland Mixed Nuts (portioned)", "Kirkland Frozen Salmon Fillets", "Kirkland Canned Tuna (low sodium)", "Kirkland Stir Fry Vegetables (frozen)", "Kirkland Frozen Brown Rice pouches", "Minute Rice Cups", "Kirkland Protein Bars or RxBars", "Creatine Monohydrate (any brand — 5g/day)"] },
+          { store: "Aldi", items: ["Aldi Chicken Breast Fillets (ready to pan fry)", "Aldi Steamer Vegetable Bags", "Aldi Ready Rice packets", "Aldi Greek Yogurt", "Aldi Protein Bars", "Babybel Light Cheese"] }
+        ];
+
+        function FitnessTracker() {
+          const [activeTab, setActiveTab] = useState("tracker");
+          const [selectedDay, setSelectedDay] = useState("Monday");
+          const [currentWeek, setCurrentWeek] = useState(1);
+          const [logs, setLogs] = useState({});
+          const [expandedExercise, setExpandedExercise] = useState(null);
+          const [mealLog, setMealLog] = useState({});
+          const [notes, setNotes] = useState({});
+          const [noteInput, setNoteInput] = useState("");
+          const [showSummary, setShowSummary] = useState(false);
+          const [submittedDays, setSubmittedDays] = useState({});
+
+          const getLogKey = (day, week) => `${day}-W${week}`;
+          const logKey = getLogKey(selectedDay, currentWeek);
+
+          const workout = WORKOUT_PLAN[selectedDay];
+          const meals = MEAL_PLAN[selectedDay];
+
+          const getTargetWeight = (exercise, week) => {
+            if (exercise.unit === "bodyweight") return "Bodyweight";
+            const w = exercise.startWeight + exercise.increment * (week - 1);
+            return `${w} ${exercise.unit}`;
+          };
+
+          const updateLog = (exIdx, setIdx, field, value) => {
+            setLogs(prev => {
+              const current = prev[logKey] || {};
+              const exKey = `ex${exIdx}`;
+              const setKey = `set${setIdx}`;
+              return {
+                ...prev,
+                [logKey]: {
+                  ...current,
+                  [exKey]: {
+                    ...(current[exKey] || {}),
+                    [setKey]: {
+                      ...((current[exKey] || {})[setKey] || {}),
+                      [field]: value
+                    }
+                  }
+                }
+              };
+            });
+          };
+
+          const toggleMeal = (mealIdx) => {
+            const key = `${logKey}-meal${mealIdx}`;
+            setMealLog(prev => ({ ...prev, [key]: !prev[key] }));
+          };
+
+          const totalProtein = meals.reduce((a, m) => a + m.protein, 0);
+          const totalCalories = meals.reduce((a, m) => a + m.calories, 0);
+          const mealsLogged = meals.filter((_, i) => mealLog[`${logKey}-meal${i}`]).length;
+
+          const completedExercises = () => {
+            const current = logs[logKey] || {};
+            return workout.exercises.filter((_, i) => {
+              const sets = current[`ex${i}`] || {};
+              return Object.keys(sets).length >= workout.exercises[i].sets;
+            }).length;
+          };
+
+          const handleSubmitDay = () => {
+            setSubmittedDays(prev => ({ ...prev, [logKey]: true }));
+            if (noteInput.trim()) {
+              setNotes(prev => ({ ...prev, [logKey]: noteInput }));
+              setNoteInput("");
+            }
+            setShowSummary(true);
+          };
+
+          return (
+            <div style={{
+              fontFamily: "'DM Sans', sans-serif",
+              background: "linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #0a0a0f 100%)",
+              minHeight: "100vh", color: "#fff", margin: 0
+            }}>
+              <div style={{ background: "linear-gradient(90deg, #e94560 0%, #533483 100%)", padding: "20px 24px", position: "sticky", top: 0, zIndex: 100 }}>
+                <div style={{ fontSize: 11, letterSpacing: 3, opacity: 0.85, textTransform: "uppercase" }}>Ajay's 8-Week Transformation</div>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div style={{ fontSize: 22, fontWeight: 800 }}>Fitness HQ</div>
+                  <div style={{ background: "rgba(255,255,255,0.2)", borderRadius: 20, padding: "4px 14px", fontSize: 13, fontWeight: 700 }}>Week {currentWeek} / 8</div>
+                </div>
+                <div style={{ display: "flex", gap: 6, marginTop: 12, overflowX: "auto" }}>
+                  {Array.from({ length: WEEKS }, (_, i) => i + 1).map(w => (
+                    <button key={w} onClick={() => setCurrentWeek(w)} style={{ background: currentWeek === w ? "#fff" : "rgba(255,255,255,0.15)", color: currentWeek === w ? "#e94560" : "#fff", border: "none", borderRadius: 12, padding: "4px 12px", fontSize: 12, fontWeight: 700 }}>W{w}</button>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ display: "flex", background: "#111118", borderBottom: "1px solid #2a2a3a" }}>
+                {[["tracker", "🏋️ Workout"], ["meals", "🍽️ Meals"], ["shopping", "🛒 Shopping"], ["progress", "📊 Progress"]].map(([key, label]) => (
+                  <button key={key} onClick={() => setActiveTab(key)} style={{ flex: 1, padding: "14px 4px", fontSize: 11, fontWeight: 700, background: activeTab === key ? "#1a1a2e" : "transparent", color: activeTab === key ? "#e94560" : "#666", border: "none", borderBottom: activeTab === key ? "2px solid #e94560" : "2px solid transparent" }}>{label}</button>
+                ))}
+              </div>
+
+              {(activeTab === "tracker" || activeTab === "meals") && (
+                <div style={{ display: "flex", gap: 8, padding: "14px 16px", background: "#0d0d1a", overflowX: "auto" }}>
+                  {DAYS.map(day => (
+                    <button key={day} onClick={() => { setSelectedDay(day); setShowSummary(false); }} style={{ flexShrink: 0, background: selectedDay === day ? "#e94560" : "#1e1e30", color: "#fff", border: "none", borderRadius: 20, padding: "8px 18px", fontSize: 13, fontWeight: 700 }}>{day}</button>
+                  ))}
+                </div>
+              )}
+
+              {activeTab === "tracker" && (
+                <div style={{ padding: "0 0 80px" }}>
+                  <div style={{ margin: "16px", padding: "16px 20px", background: "#1e1e35", borderRadius: 16, borderLeft: "4px solid #e94560" }}>
+                    <div style={{ fontSize: 15, fontWeight: 700 }}>{workout.label}</div>
+                    <div style={{ background: "#e94560", borderRadius: 10, padding: "4px 12px", fontSize: 12, fontWeight: 700, marginTop: 8, display: "inline-block" }}>🏀 {workout.warmup}</div>
+                  </div>
+
+                  {workout.exercises.map((ex, exIdx) => {
+                    const isExpanded = expandedExercise === `${logKey}-${exIdx}`;
+                    const setsLogged = Object.keys((logs[logKey] || {})[`ex${exIdx}`] || {}).length;
+                    return (
+                      <div key={exIdx} style={{ margin: "0 16px 12px", background: "#16161f", borderRadius: 14, border: "1px solid #2a2a3a", overflow: "hidden" }}>
+                        <div onClick={() => setExpandedExercise(isExpanded ? null : `${logKey}-${exIdx}`)} style={{ padding: "14px 16px", display: "flex", alignItems: "center", gap: 12 }}>
+                          <div style={{ width: 36, height: 36, borderRadius: 10, background: setsLogged >= ex.sets ? "#22c55e" : "#e94560", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800 }}>{setsLogged >= ex.sets ? "✓" : exIdx + 1}</div>
+                          <div style={{ flex: 1 }}>
+                            <div style={{ fontWeight: 700, fontSize: 14 }}>{ex.name}</div>
+                            <div style={{ fontSize: 12, color: "#888" }}>{ex.sets} sets × {ex.reps}</div>
+                          </div>
+                          <div style={{ textAlign: "right" }}>
+                            <div style={{ fontSize: 13, fontWeight: 800, color: "#e94560" }}>{getTargetWeight(ex, currentWeek)}</div>
+                          </div>
+                        </div>
+                        {isExpanded && (
+                           <div style={{ padding: "10px 16px 16px", background: "#0d0d15" }}>
+                                <div style={{ fontSize: 11, color: "#e94560", marginBottom: 10 }}>💡 {ex.note}</div>
+                                {Array.from({ length: ex.sets }).map((_, setIdx) => (
+                                    <div key={setIdx} style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+                                        <input type="number" placeholder="Lbs" style={{ flex: 1, background: "#2a2a3a", color: "#fff", border: "none", padding: "8px", borderRadius: 6 }} />
+                                        <input type="number" placeholder="Reps" style={{ flex: 1, background: "#2a2a3a", color: "#fff", border: "none", padding: "8px", borderRadius: 6 }} />
+                                    </div>
+                                ))}
+                           </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              
+              {activeTab === "meals" && (
+                <div style={{ padding: "16px" }}>
+                  {meals.map((meal, mIdx) => (
+                    <div key={mIdx} style={{ marginBottom: 12, padding: "14px", background: "#16161f", borderRadius: 14, border: "1px solid #2a2a3a" }}>
+                       <div style={{ fontWeight: 800 }}>{meal.meal} ({meal.time})</div>
+                       {meal.items.map((it, i) => <div key={i} style={{ fontSize: 13, color: "#aaa" }}>• {it}</div>)}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {activeTab === "shopping" && (
+                <div style={{ padding: "16px" }}>
+                   {SHOPPING.map((store, i) => (
+                       <div key={i} style={{ background: "#16161f", padding: "16px", borderRadius: 14, marginBottom: 16 }}>
+                           <div style={{ color: "#e94560", fontWeight: 800, marginBottom: 8 }}>{store.store}</div>
+                           {store.items.map((it, j) => <div key={j} style={{ fontSize: 13, borderBottom: "1px solid #222", padding: "4px 0" }}>{it}</div>)}
+                       </div>
+                   ))}
+                </div>
+              )}
+            </div>
+          );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<FitnessTracker />);
+    </script>
+</body>
+</html>
